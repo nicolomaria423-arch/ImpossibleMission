@@ -1,0 +1,12 @@
+# Java binari
+*.class
+bin/
+
+# Eclipse files
+.metadata/
+.settings/
+.project
+.classpath
+
+# macOS files
+.DS_Store
