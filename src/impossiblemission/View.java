@@ -24,8 +24,14 @@ import javax.imageio.ImageIO;
 public class View extends JPanel implements ModelObserver {
 	private Model model;
 	private BufferedImage[] jump_right_frames;
+// queste variab. mi servono per la corsa	
+	private BufferedImage[] run_right_frames;
+    private int runFrame = 0;
+    
+	private BufferedImage idle_frame;
 	private Boolean isJumping = false;
 	private playerDirection direction = playerDirection.RIGHT;
+	private BufferedImage[] search_frames;
 	private Point finalPosition;
 	
 	private int jumpFrame = 0;
@@ -42,6 +48,8 @@ public class View extends JPanel implements ModelObserver {
         // System.out.println("Path: " + spriteFile.getAbsolutePath());
     	BufferedImage spriteSheet = ImageIO.read(spriteFile);
     	
+    	this.idle_frame = spriteSheet.getSubimage(0, 0, 32, 52);
+    	
     	int[] xOffsets = {0, 32, 60, 90, 123, 152, 183, 208, 237, 275, 307, 332, 355};
         int [] widths = new int [12];
         for(int i = 0; i < 12; i++) {
@@ -55,6 +63,14 @@ public class View extends JPanel implements ModelObserver {
             int x = runStartX + xOffsets[i];
             jump_right_frames[i] = spriteSheet.getSubimage(x, 52, widths[i], frameHeight);
         }
+        //corsa
+        run_right_frames = new BufferedImage[4]; 
+        for (int i = 0; i < 4; i++) {
+            run_right_frames[i] = spriteSheet.getSubimage(i * 32, 0, 32, 52);
+        }
+        
+        this.search_frames = new BufferedImage[1]; 
+        this.search_frames[0] = spriteSheet.getSubimage(160, 0, 32, 52);
     }
     
 	@Override
@@ -109,8 +125,36 @@ public class View extends JPanel implements ModelObserver {
 	            	isJumping = false;
 	            }
 			}
+			else if (model.getPlayerAction() == playerAction.RUN) {
+				if (direction == playerDirection.RIGHT) {
+	            g.drawImage(run_right_frames[runFrame], (int) player_pos.getX(), (int) player_pos.getY(), null);
+				}
+				// se deve essere sinistra l'immagine si specchia
+				else {
+					g.drawImage(run_right_frames[runFrame], (int) player_pos.getX() + 32, (int) player_pos.getY(), -32, 52, null);	
+				}
+	            
+	            // Fa avanzare il frame dell'animazione
+	            runFrame++;
+	            if (runFrame >= run_right_frames.length) {
+	                runFrame = 0;
+	            }
+	        }
+			
+			else if (model.getPlayerAction() == playerAction.SEARCH) {
+		        runFrame = 0; 		     
+		        g.drawImage(search_frames[0], (int) player_pos.getX(), (int) player_pos.getY(), null);
+		    }
+						
 		else {
-			g.fillRect((int) player_pos.getX(), (int) player_pos.getY(), 24, 56);
+			runFrame = 0;
+			if (direction == playerDirection.RIGHT) {
+			g.drawImage(idle_frame, (int) player_pos.getX(), (int) player_pos.getY(), null);
+			}
+			else {  //omino fermo girato dallaltro lato
+				g.drawImage(idle_frame, (int) player_pos.getX() + 32, (int) player_pos.getY(), -32, 52, null);
+			}
+		//	g.fillRect((int) player_pos.getX(), (int) player_pos.getY(), 24, 56);
 //			g.fillRect((int) player_pos.getX(), (int) player_pos.getY(), 10, 40);
 		}
         //}

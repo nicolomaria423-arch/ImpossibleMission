@@ -31,6 +31,16 @@ public final class Model {
             o.onModelChanged();
         }
     }
+    
+    public void setPlayerAction(playerAction action) {
+        this.player.setAction(action);
+        notifyObservers();
+    }
+    
+    public void setPlayerDirection(playerDirection direction) {
+        this.player.setDirection(direction);
+        notifyObservers(); 
+    }
 
 	private Player player;
 	private final Room room = new Room();
@@ -71,6 +81,11 @@ public final class Model {
 		// depending on room and position (e.g., cannot jump inside elevator)
 		this.player.jump();
 		updateGameState();
+	}
+	
+	public void startSearching() {
+	    this.player.setAction(playerAction.SEARCH);
+	    notifyObservers();
 	}
 
 	public void stopPlayer() {

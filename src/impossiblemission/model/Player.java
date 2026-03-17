@@ -80,4 +80,12 @@ public class Player {
     public playerDirection getDirection() {
     	return direction;
     }
+    
+    public void setAction(playerAction action) {
+        this.action = action;
+    }
+
+    public void setDirection(playerDirection direction) {
+        this.direction = direction;
+    }
 }
