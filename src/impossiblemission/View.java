@@ -10,6 +10,7 @@ import impossiblemission.model.Player.playerAction;
 import impossiblemission.model.Player.playerDirection;
 import impossiblemission.model.Room;
 import impossiblemission.model.TileType;
+import impossiblemission.model.RoomObject;
 
 import java.awt.Graphics;
 import java.awt.Point;
@@ -29,9 +30,15 @@ public class View extends JPanel implements ModelObserver {
     private int runFrame = 0;
     
 	private BufferedImage idle_frame;
+	private BufferedImage hat_frame;
+	private BufferedImage crate_frame;
+	private BufferedImage dog_frame;
+	private BufferedImage plant_frame;
+	private BufferedImage book_frame;
+	private BufferedImage search_frame;
+	
 	private Boolean isJumping = false;
 	private playerDirection direction = playerDirection.RIGHT;
-	private BufferedImage[] search_frames;
 	private Point finalPosition;
 	
 	private int jumpFrame = 0;
@@ -69,9 +76,26 @@ public class View extends JPanel implements ModelObserver {
             run_right_frames[i] = spriteSheet.getSubimage(i * 32, 0, 32, 52);
         }
         
-        this.search_frames = new BufferedImage[1]; 
-        this.search_frames[0] = spriteSheet.getSubimage(160, 0, 32, 52);
+        this.search_frame = spriteSheet.getSubimage(280, 0, 32, 52);
+        
+        // get the hat sprite
+        File hat_file = new File ("assets/cappello.png");
+        this.hat_frame = ImageIO.read(hat_file);  
+        
+        // get cassa
+        File crate_file = new File ("assets/cassa.png");
+        this.crate_frame = ImageIO.read(crate_file); 
+        
+        File dog_file = new File ("assets/cane.png");
+        this.dog_frame = ImageIO.read(dog_file);  
+        
+        File plant_file = new File ("assets/pianta.png");
+        this.plant_frame = ImageIO.read(plant_file);  
+        
+        File book_file = new File ("assets/libro.png");
+        this.book_frame = ImageIO.read(book_file);  
     }
+    
     
 	@Override
 	public void onModelChanged() {
@@ -95,6 +119,28 @@ public class View extends JPanel implements ModelObserver {
 		        }
 		    }
 		}
+		
+		//  Draw Room Objects
+        for (RoomObject obj : room.getRoomObjects()) {
+            if (obj.type.equals("hat")) {
+                g.drawImage(hat_frame, obj.x * T, obj.y * T, null);
+            }
+            if (obj.type.equals("crate")) {
+                g.drawImage(crate_frame, obj.x * T, obj.y * T, null);
+            }
+            
+            if (obj.type.equals("dog")) {
+                g.drawImage(dog_frame, obj.x * T, obj.y * T, null);
+            }
+            
+            if (obj.type.equals("plant")) {
+                g.drawImage(plant_frame, obj.x * T, obj.y * T, null);
+            }
+            
+            if (obj.type.equals("book")) {
+                g.drawImage(book_frame, obj.x * T, obj.y * T, null);
+            }            
+        }
 		
 		// draw player, enemies ecc
 		//Image currentFrame;
@@ -143,7 +189,7 @@ public class View extends JPanel implements ModelObserver {
 			
 			else if (model.getPlayerAction() == playerAction.SEARCH) {
 		        runFrame = 0; 		     
-		        g.drawImage(search_frames[0], (int) player_pos.getX(), (int) player_pos.getY(), null);
+		        g.drawImage(search_frame, (int) player_pos.getX(), (int) player_pos.getY(), null);
 		    }
 						
 		else {
@@ -158,5 +204,19 @@ public class View extends JPanel implements ModelObserver {
 //			g.fillRect((int) player_pos.getX(), (int) player_pos.getY(), 10, 40);
 		}
         //}
+			if (model.getPlayerAction() == playerAction.SEARCH) {
+	            int x_bar = (int) player_pos.getX();
+	            int y_bar = (int) player_pos.getY() - 15; // 15 pixel sopra la testa
+
+	            // Sfondo della barra (Nero)
+	            g.setColor(Color.BLACK);
+	            g.fillRect(x_bar, y_bar, 32, 5); 
+
+	            // Progresso (Verde)
+	            g.setColor(Color.GREEN);
+
+	            int barWidth = (int) (32 * (model.getSearchProgress() / 100.0));
+	            g.fillRect(x_bar, y_bar, barWidth, 5);
+	        }	
 	}
 }

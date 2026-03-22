@@ -4,6 +4,7 @@
 package impossiblemission.model;
 
 import java.util.ArrayList;
+
 import java.util.List;
 import java.awt.Point;
 
@@ -17,6 +18,14 @@ import impossiblemission.model.Player.playerDirection;
 public final class Model {
 
 	private final List<ModelObserver> observerers = new ArrayList<>();
+	
+	private int searchProgress = 0; 
+    private RoomObject currentObject = null;
+
+    public int getSearchProgress() { 
+        return searchProgress; 
+    }
+    
 
     public void addObserver(ModelObserver o) {
         observerers.add(o);
@@ -84,7 +93,20 @@ public final class Model {
 	}
 	
 	public void startSearching() {
-	    this.player.setAction(playerAction.SEARCH);
+		Point p = player.getPosition();
+	    java.awt.Rectangle playerRect = new java.awt.Rectangle(p.x, p.y, 32, 52);
+
+	    for (RoomObject obj : room.getRoomObjects()) {
+	        java.awt.Rectangle objRect = new java.awt.Rectangle(obj.x * 32, obj.y * 32, 32, 32);
+	        
+	        // NON è oggetto da raccogliere subito
+	        if (playerRect.intersects(objRect) && !obj.type.equals("hat") && !obj.type.equals("dog")) {
+	            this.player.setAction(playerAction.SEARCH);
+	            this.currentObject = obj;
+                this.searchProgress = 0;
+	            break; 
+	        }
+	    }
 	    notifyObservers();
 	}
 
@@ -109,6 +131,31 @@ public final class Model {
 		// move avatar, avatar death? move robot, objects disappear? show search bar? ecc
 		player.applyGravity(0.8); // 1. Apply gravity
 	    checkCollisions();        // 2. Check tiles
+	    
+	    //barra sopra omino
+	    if (player.getAction() == playerAction.SEARCH) {
+            searchProgress += 2; // Velocità di caricamento
+            
+            if (searchProgress >= 100) {
+                if (currentObject != null) {
+                    room.getRoomObjects().remove(currentObject);
+                }
+                player.setAction(playerAction.STAND);
+                searchProgress = 0;
+                currentObject = null;
+            }
+        } else {
+            searchProgress = 0; // Reset se l'omino si muove
+        }
+	    
+	    java.awt.Rectangle playerRect = new java.awt.Rectangle(player.getPosition().x, player.getPosition().y, 32, 52);
+
+	    // Questa riga controlla tutti gli oggetti: se sono "hat" o "egg" e l'omino ci passa sopra, spariscono
+	    room.getRoomObjects().removeIf(obj -> 
+	        (obj.type.equals("hat") || obj.type.equals("dog")) && 
+	        playerRect.intersects(new java.awt.Rectangle(obj.x * 32, obj.y * 32, 32, 32))
+	    );
+	    
 	    notifyObservers();        // 3. Redraw
 	}
 	

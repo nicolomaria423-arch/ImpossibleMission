@@ -5,10 +5,12 @@
 package impossiblemission;
 
 import java.awt.event.KeyListener;
+
 import impossiblemission.model.Model;
 import java.awt.event.KeyEvent;
 import impossiblemission.model.Player.playerDirection;
 import impossiblemission.model.Player.playerAction;
+import javax.swing.Timer;
 /**
  * 
  */
@@ -18,6 +20,11 @@ public class Controller implements KeyListener {
 
 	public Controller(Model model) {
 		this.model = model; 
+		
+		Timer gameLoop = new Timer(20, e -> {
+            model.updateGameState(); 
+        });
+        gameLoop.start();
 	}
   
 	// Inside Controller.java
@@ -48,12 +55,15 @@ public class Controller implements KeyListener {
 	@Override
     public void keyReleased(KeyEvent e) {
 		int key = e.getKeyCode();
+		if (model.getPlayerAction() != playerAction.SEARCH) {
         if (key == KeyEvent.VK_LEFT || key == KeyEvent.VK_RIGHT || key == KeyEvent.VK_UP) {
             model.setPlayerAction(playerAction.STAND);
         }
         // Optional: Stop movement, trigger animations, etc.
 		model.stopPlayer();
     }
+		
+	}
 
     @Override
     public void keyTyped(KeyEvent e) {
